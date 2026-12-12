@@ -286,8 +286,10 @@ private fun GalleryPanel(records: List<GalleryEntry>, onRefresh: () -> Unit) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         AsyncImage(model = File(context.filesDir, entry.fileName), contentDescription = "Imagem salva na galeria",
                             modifier = Modifier.fillMaxWidth().height(150.dp), contentScale = ContentScale.Fit)
-                        Text("Enviada: \${SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")).format(Date(entry.createdAt))}")
-                        Text("Validade: até \${SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date(entry.expiresAt))}")
+                        val sentDate = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")).format(Date(entry.createdAt))
+                        val expiryDate = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date(entry.expiresAt))
+                        Text("Enviada: $sentDate")
+                        Text("Validade: até $expiryDate")
                         Text(entry.link, style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = {
