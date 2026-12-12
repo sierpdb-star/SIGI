@@ -1,8 +1,12 @@
 package com.siercorp.sigi
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,15 +14,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +40,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SigiHome() {
+    var selectedImage by remember { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) selectedImage = uri
+    }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -42,22 +60,38 @@ private fun SigiHome() {
                 Spacer(Modifier.height(8.dp))
                 Text("Suas imagens, prontas para compartilhar.")
                 Spacer(Modifier.height(28.dp))
+
                 Button(
-                    onClick = { /* Seletor de imagens será conectado na próxima etapa. */ },
+                    onClick = { imagePicker.launch(arrayOf("image/*")) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Selecionar imagem")
                 }
-                Spacer(Modifier.height(12.dp))
+
+                selectedImage?.let { image ->
+                    Spacer(Modifier.height(20.dp))
+                    AsyncImage(
+                        model = image,
+                        contentDescription = "Imagem selecionada",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .size(240.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text("Imagem selecionada. O envio para a nuvem será ativado na próxima etapa.")
+                }
+
+                Spacer(Modifier.height(20.dp))
                 OutlinedButton(
-                    onClick = { /* Fluxo de conta opcional será implementado depois. */ },
+                    onClick = { /* Cadastro opcional será conectado ao backend. */ },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Criar login (opcional)")
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
-                    "Os links públicos e o armazenamento na nuvem serão ativados após a integração do serviço de backend."
+                    "Links públicos e armazenamento na nuvem serão habilitados após a integração do backend."
                 )
             }
         }
